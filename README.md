@@ -18,7 +18,11 @@ Dock para **OBS Studio** que muestra todas tus escenas y fuentes como un explora
 
 ## Instalación
 
-Por ahora no hay builds publicados. Para compilarlo, igual que la [plantilla oficial de plugins de OBS](https://github.com/obsproject/obs-plugintemplate), con Qt:
+Descarga el instalador de tu sistema (Windows `.zip`, macOS `.pkg`, Ubuntu `.deb`) en [Releases](https://github.com/hjmeneses/scene-explorer/releases). En Windows, descomprime el `.zip` en `C:\ProgramData\obs-studio\plugins\` con OBS cerrado. Luego actívalo en **Paneles → Explorador de escenas**.
+
+### Compilar
+
+Igual que la [plantilla oficial de plugins de OBS](https://github.com/obsproject/obs-plugintemplate), con Qt:
 
 ```powershell
 cmake --preset windows-x64
@@ -48,7 +52,9 @@ A dock for **OBS Studio** that shows every scene and source as a file-manager-st
 - **Right-click:** show/hide, properties, filters, open a nested scene, expand/collapse all.
 - Refreshes on its own while visible.
 
-**Build:** like the official [OBS plugin template](https://github.com/obsproject/obs-plugintemplate) with Qt. There are no published builds yet.
+**Install:** download the package for your system (Windows `.zip`, macOS `.pkg`, Ubuntu `.deb`) from [Releases](https://github.com/hjmeneses/scene-explorer/releases), then enable it under **Docks → Scene Explorer**.
+
+**Build:** like the official [OBS plugin template](https://github.com/obsproject/obs-plugintemplate) with Qt.
 
 ### Development Transparency & AI Disclosure
 
