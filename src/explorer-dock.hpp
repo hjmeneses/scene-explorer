@@ -38,15 +38,15 @@ class QTreeWidgetItem;
 // A copy of the scene collection's structure. It holds no OBS pointers: everything is found again
 // by name (source names are unique) and scene item id when the user acts on it.
 struct ExplorerNode {
-	enum class Kind { Scene, Item, Group, NestedScene };
+	enum class Kind { Scene, Item, Group, NestedScene, Filter };
 
 	Kind kind = Kind::Item;
-	std::string name;   // source name
+	std::string name;   // source name (filter name for filters)
 	std::string typeId; // source type id, for the icon
-	std::string owner;  // scene or group that holds this item (empty for top-level scenes)
-	std::string home;   // scene to open so the item can be selected in the Sources list
+	std::string owner; // scene or group that holds this item (empty for top-level scenes); for a filter, its source
+	std::string home;  // scene to open so the item can be selected in the Sources list
 	int64_t itemId = 0;
-	bool visible = true;
+	bool visible = true;    // for a filter: enabled
 	bool truncated = false; // nested scene not expanded again (it contains itself, or too deep)
 	std::vector<ExplorerNode> children;
 

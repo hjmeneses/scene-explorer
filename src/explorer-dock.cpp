@@ -27,6 +27,7 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
+#include <QPushButton>
 #include <QScrollBar>
 #include <QTreeWidget>
 #include <QTreeWidgetItemIterator>
@@ -92,6 +93,30 @@ std::vector<OBSSceneItem> itemsOf(obs_scene_t *scene)
 	return items;
 }
 
+// The source's filters, in the order of its Filters window, as the first children of its node
+void addFilters(obs_source_t *source, const std::string &home, std::vector<ExplorerNode> &out)
+{
+	struct Ctx {
+		std::string owner;
+		const std::string &home;
+		std::vector<ExplorerNode> &out;
+	} ctx{obs_source_get_name(source) ? obs_source_get_name(source) : "", home, out};
+	obs_source_enum_filters(
+		source,
+		[](obs_source_t *, obs_source_t *filter, void *param) {
+			auto *c = static_cast<Ctx *>(param);
+			ExplorerNode node;
+			node.kind = ExplorerNode::Kind::Filter;
+			node.name = obs_source_get_name(filter) ? obs_source_get_name(filter) : "";
+			node.typeId = obs_source_get_id(filter) ? obs_source_get_id(filter) : "";
+			node.owner = c->owner;
+			node.home = c->home;
+			node.visible = obs_source_enabled(filter);
+			c->out.push_back(std::move(node));
+		},
+		&ctx);
+}
+
 void addItems(obs_scene_t *scene, const std::string &owner, const std::string &home, int depth,
 	      std::vector<obs_source_t *> &path, std::vector<ExplorerNode> &out)
 {
@@ -107,6 +132,7 @@ void addItems(obs_scene_t *scene, const std::string &owner, const std::string &h
 		node.home = home;
 		node.itemId = obs_sceneitem_get_id(item);
 		node.visible = obs_sceneitem_visible(item);
+		addFilters(source, home, node.children);
 
 		if (obs_sceneitem_is_group(item)) {
 			node.kind = ExplorerNode::Kind::Group;
@@ -139,6 +165,7 @@ std::vector<ExplorerNode> takeSnapshot()
 		node.name = obs_source_get_name(source) ? obs_source_get_name(source) : "";
 		node.typeId = "scene";
 		std::vector<obs_source_t *> path{source};
+		addFilters(source, node.name, node.children);
 		addItems(obs_scene_from_source(source), node.name, node.name, 0, path, node.children);
 		scenes.push_back(std::move(node));
 	}
@@ -192,6 +219,20 @@ void selectItem(const QString &home, const QString &owner, int64_t id)
 		return;
 	deselectAll(homeScene);
 	obs_sceneitem_select(item, true);
+}
+
+void openFilters(const QString &sourceName)
+{
+	OBSSourceAutoRelease source = obs_get_source_by_name(sourceName.toUtf8().constData());
+	if (source)
+		obs_frontend_open_source_filters(source);
+}
+
+// Finds the filter again by its source's name and its own; not referenced past the call
+OBSSourceAutoRelease findFilter(const QString &sourceName, const QString &filterName)
+{
+	OBSSourceAutoRelease source = obs_get_source_by_name(sourceName.toUtf8().constData());
+	return source ? obs_source_get_filter_by_name(source, filterName.toUtf8().constData()) : nullptr;
 }
 
 } // namespace
@@ -399,7 +440,9 @@ QTreeWidgetItem *ExplorerDock::addNode(QTreeWidgetItem *parent, const ExplorerNo
 				       const QString &parentPath)
 {
 	const QString name = qstr(node.name);
-	const QString key = parentKey.isEmpty() ? name : parentKey + QChar(0x1f) + name;
+	// A filter's key is marked apart: a filter and a source may share a name under the same parent
+	const QString segment = node.kind == ExplorerNode::Kind::Filter ? QChar(0x1e) + name : name;
+	const QString key = parentKey.isEmpty() ? segment : parentKey + QChar(0x1f) + segment;
 	const QString path = parentPath.isEmpty() ? name : parentPath + QStringLiteral(" › ") + name;
 
 	auto *item = parent ? new QTreeWidgetItem(parent) : new QTreeWidgetItem(tree);
@@ -430,7 +473,7 @@ QTreeWidgetItem *ExplorerDock::addNode(QTreeWidgetItem *parent, const ExplorerNo
 		else if (node.name == previewScene)
 			badge = tr_("Preview");
 	} else if (!node.visible) {
-		badge = tr_("Hidden");
+		badge = tr_(node.kind == ExplorerNode::Kind::Filter ? "Disabled" : "Hidden");
 	}
 	if (!badge.isEmpty()) {
 		item->setText(ColBadge, badge);
@@ -527,6 +570,10 @@ void ExplorerDock::goTo(ExplorerNode::Kind kind, const QString &name, const QStr
 		switchToScene(name);
 		return;
 	}
+	if (kind == ExplorerNode::Kind::Filter) {
+		openFilters(owner);
+		return;
+	}
 	switchToScene(home);
 	// Let the Sources list load the scene before selecting in it
 	QTimer::singleShot(0, this, [home, owner, id] { selectItem(home, owner, id); });
@@ -542,6 +589,24 @@ void ExplorerDock::showMenu(const QPoint &pos)
 		const QString name = item->data(ColName, RoleName).toString();
 		const QString owner = item->data(ColName, RoleOwner).toString();
 		const int64_t id = item->data(ColName, RoleItemId).toLongLong();
+
+		if (kind == ExplorerNode::Kind::Filter) {
+			menu.addAction(tr_("Filters"), [owner] { openFilters(owner); });
+			OBSSourceAutoRelease filter = findFilter(owner, name);
+			const bool enabled = filter && obs_source_enabled(filter);
+			QAction *toggle =
+				menu.addAction(tr_(enabled ? "Disable" : "Enable"), [this, owner, name, enabled] {
+					if (OBSSourceAutoRelease target = findFilter(owner, name))
+						obs_source_set_enabled(target, !enabled);
+					refresh(true);
+				});
+			toggle->setEnabled(filter != nullptr);
+			menu.addSeparator();
+			menu.addAction(tr_("ExpandAll"), [this] { setAllExpanded(true); });
+			menu.addAction(tr_("CollapseAll"), [this] { setAllExpanded(false); });
+			menu.exec(tree->viewport()->mapToGlobal(pos));
+			return;
+		}
 
 		menu.addAction(tr_(kind == ExplorerNode::Kind::Scene ? "GoToScene" : "SelectInScene"),
 			       [this, kind, name, owner, id, home = item->data(ColName, RoleHome).toString()] {
@@ -599,6 +664,9 @@ QIcon ExplorerDock::iconFor(const ExplorerNode &node)
 	case ExplorerNode::Kind::Item:
 		cacheKey = qstr(node.typeId);
 		break;
+	case ExplorerNode::Kind::Filter:
+		cacheKey = QStringLiteral("#filter");
+		break;
 	}
 
 	auto cached = icons.constFind(cacheKey);
@@ -612,7 +680,20 @@ QIcon ExplorerDock::iconFor(const ExplorerNode &node)
 	};
 
 	QIcon icon;
-	if (property) {
+	if (node.kind == ExplorerNode::Kind::Filter) {
+		// The filter icon is not a main window property: the theme gives it to buttons of class
+		// "icon-filter" (themeID "filtersIcon" in older themes), so a hidden button asks for it
+		if (auto *mainWidget = static_cast<QWidget *>(obs_frontend_get_main_window())) {
+			QPushButton probe(mainWidget);
+			probe.setVisible(false);
+			probe.setProperty("class", QStringLiteral("icon-filter"));
+			probe.setProperty("themeID", QStringLiteral("filtersIcon"));
+			probe.ensurePolished();
+			icon = probe.icon();
+		}
+		if (icon.isNull())
+			icon = themeIcon("defaultIcon");
+	} else if (property) {
 		icon = themeIcon(property);
 	} else {
 		const char *id = node.typeId.c_str();
