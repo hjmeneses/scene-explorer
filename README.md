@@ -6,6 +6,8 @@ Dock para **OBS Studio** que muestra todas tus escenas y fuentes como un explora
 
 *[English below](#english)*
 
+![El dock con una búsqueda amplia (escena anidada "Overlay" dentro de Juego y Charla, escena al aire marcada) y buscando "cám": la misma fuente en tres escenas](images/scene-explorer.png)
+
 ## Qué hace
 
 - **Árbol completo:** cada escena con sus fuentes, en el mismo orden que la lista de Fuentes. Los grupos y las escenas anidadas se abren como carpetas.
@@ -43,20 +45,37 @@ Siguiendo las [directrices de recursos de OBS](https://obsproject.com/forum/reso
 
 ## English
 
-A dock for **OBS Studio** that shows every scene and source as a file-manager-style tree, with search.
+A dock for **OBS Studio** that shows all your scenes and sources like a file manager, with search. It answers "which scene is this source in?" quickly.
 
-- **Full tree:** each scene with its sources, in Sources-list order; groups and nested scenes open like folders.
-- **OBS icons:** each source shows its type's icon, taken from the current OBS theme.
-- **Filters:** each source and scene lists its filters, in Filters-window order; disabled ones are grayed out and marked *off*. They are searchable by name. Double-click opens the Filters window; right-click enables or disables them.
-- **Search:** filters as you type and opens the path to each match; ignores case and accents. **Enter** goes to the first match, **Esc** clears; typing on the tree also searches.
-- **Go to a source:** double-click (or Enter) a scene to open it, or a source to open its scene and select it in the Sources list, groups included. In Studio Mode it uses the preview.
-- **Status:** marks the **LIVE** scene (and **PREVIEW** in Studio Mode) and greys out hidden items.
-- **Right-click:** show/hide, properties, filters, open a nested scene, expand/collapse all.
-- Refreshes on its own while visible.
+![The dock with a broad search (nested scene "Overlay" inside Juego and Charla, on-air scene marked) and searching "cám": the same source in three scenes](images/scene-explorer.png)
 
-**Install:** download the package for your system (Windows `.zip`, macOS `.pkg`, Ubuntu `.deb`) from [Releases](https://github.com/hjmeneses/scene-explorer/releases), then enable it under **Docks → Scene Explorer**.
+<sub>Captured with OBS in Spanish; the dock follows the OBS language.</sub>
 
-**Build:** like the official [OBS plugin template](https://github.com/obsproject/obs-plugintemplate) with Qt.
+### What it does
+
+- **Full tree:** each scene with its sources, in the same order as the Sources list. Groups and nested scenes open like folders.
+- **OBS icons:** each source carries its type's icon, taken from the OBS theme, so it changes when you change themes.
+- **Filters:** the filters of each source and scene appear inside it, in the order of its Filters window; disabled ones are greyed out and marked *off*. They are searched by name like everything else. Double-click opens the Filters window; right-click enables or disables them.
+- **Search:** filters as you type and opens the path to each match. It ignores case and accents: `cancion` finds "Canción". **Enter** goes to the first match; **Esc** clears the search; typing on the tree searches too.
+- **Go to a source:** double-click (or Enter) on a scene opens it; on a source it opens its scene and selects it in the Sources list, inside groups too. In Studio Mode it uses the preview, not the program.
+- **Status:** marks the **LIVE** scene (and the **PREVIEW** one in Studio Mode) and greys out what is hidden.
+- **Right-click:** show or hide, properties, filters, open a nested scene, expand or collapse all.
+- It refreshes on its own while it is visible.
+
+### Installation
+
+Download the package for your system (Windows `.zip`, macOS `.pkg`, Ubuntu `.deb`) from [Releases](https://github.com/hjmeneses/scene-explorer/releases). On Windows, unzip the `.zip` into `C:\ProgramData\obs-studio\plugins\` with OBS closed. Then turn it on in **Docks → Scene Explorer**.
+
+#### Build
+
+Like the official [OBS plugin template](https://github.com/obsproject/obs-plugintemplate), with Qt:
+
+```powershell
+cmake --preset windows-x64
+cmake --build build_x64 --config RelWithDebInfo
+```
+
+With OBS closed, copy `build_x64\rundir\RelWithDebInfo\scene-explorer.dll` to `C:\ProgramData\obs-studio\plugins\scene-explorer\bin\64bit\` and the `data` folder to `C:\ProgramData\obs-studio\plugins\scene-explorer\data\`. Turn it on in **Docks → Scene Explorer**.
 
 ### Development Transparency & AI Disclosure
 
