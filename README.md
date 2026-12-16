@@ -32,7 +32,7 @@ cmake --preset windows-x64
 cmake --build build_x64 --config RelWithDebInfo
 ```
 
-Con OBS cerrado, copia `build_x64\rundir\RelWithDebInfo\scene-explorer.dll` a `C:\ProgramData\obs-studio\plugins\scene-explorer\bin\64bit\` y la carpeta `data` a `C:\ProgramData\obs-studio\plugins\scene-explorer\data\`. Actívalo en **Paneles → Explorador de escenas**.
+Con OBS cerrado, copia `build_x64\rundir\RelWithDebInfo\scene-explorer.dll` a `C:\ProgramData\obs-studio\plugins\scene-explorer\` y la carpeta `data` a `C:\ProgramData\obs-studio\plugins\scene-explorer\data\`. Actívalo en **Paneles → Explorador de escenas**.
 
 ## Transparencia y uso de IA
 
@@ -75,7 +75,7 @@ cmake --preset windows-x64
 cmake --build build_x64 --config RelWithDebInfo
 ```
 
-With OBS closed, copy `build_x64\rundir\RelWithDebInfo\scene-explorer.dll` to `C:\ProgramData\obs-studio\plugins\scene-explorer\bin\64bit\` and the `data` folder to `C:\ProgramData\obs-studio\plugins\scene-explorer\data\`. Turn it on in **Docks → Scene Explorer**.
+With OBS closed, copy `build_x64\rundir\RelWithDebInfo\scene-explorer.dll` to `C:\ProgramData\obs-studio\plugins\scene-explorer\` and the `data` folder to `C:\ProgramData\obs-studio\plugins\scene-explorer\data\`. Turn it on in **Docks → Scene Explorer**.
 
 ### Development Transparency & AI Disclosure
 
