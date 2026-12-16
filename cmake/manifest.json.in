@@ -1,0 +1,16 @@
+{
+  "display_name": "Scene Explorer",
+  "id": "com.github.hjmeneses.scene-explorer",
+  "version": "@PLUGIN_VERSION@",
+  "authors": ["hjmeneses"],
+  "name": "scene-explorer",
+  "description": "OBS Studio dock that shows every scene and source as a tree, with search",
+  "os_arch": "windows-x64, macos, ubuntu-x86_64",
+  "urls": {
+    "repository": "https://github.com/hjmeneses/scene-explorer",
+    "website": "https://github.com/hjmeneses/scene-explorer",
+    "support": "https://github.com/hjmeneses/scene-explorer/issues"
+  },
+  "has_banner": false,
+  "has_icon": false
+}
